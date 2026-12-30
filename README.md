@@ -1,17 +1,26 @@
-📋 TaskTracker API
+📋 TaskTracker — Full-Stack Görev & Kategori Yönetim Uygulaması
 
-ASP.NET Core Web API, Entity Framework Core ve PostgreSQL kullanılarak geliştirilmiş; katmanlı servis mimarisine, JWT kimlik doğrulamaya ve istek hız sınırlamasına (Rate Limiting) sahip çok kullanıcılı görev ve kategori yönetim servisidir.
+ASP.NET Core Web API, Entity Framework Core, PostgreSQL ve React (Vite) kullanılarak geliştirilmiş; katmanlı servis mimarisine, JWT kimlik doğrulamaya, istek hız sınırlamasına (Rate Limiting) ve 2 sütunlu modern bir kullanıcı arayüzüne sahip uçtan uca (Full-Stack) görev yönetim uygulamasıdır.
 
 🚀 Kullanılan Teknolojiler ve Mimari
 
-• ASP.NET Core Web API (RESTful Controller mimarisi)
-• PostgreSQL & Entity Framework Core (Code-First yaklaşımı, ilişkisel tablolar ve Migration yönetimi)
-• JWT Authentication & SHA256 (Çok kullanıcılı kayıt/giriş sistemi ve kullanıcı bazlı veri izolasyonu)
-• Rate Limiting (FixedWindowLimiter ile istek hız sınırlama koruması)
-• Dependency Injection & Service Layer (ITaskService & TaskManager ile iş mantığı soyutlaması)
-• Global Exception Handling (ExceptionMiddleware ile merkezi hata yakalama ve standart JSON hata yanıtları)
-• Data Annotations ([Required], [MinLength], [MaxLength], [Range] ile girdi doğrulama)
-• Swagger / OpenAPI (JWT Bearer destekli interaktif API dokümantasyonu)
+
+Backend (ASP.NET Core Web API)
+
+• ASP.NET Core Web API: RESTful Controller mimarisi ve CORS yapılandırması
+• PostgreSQL & Entity Framework Core: Code-First yaklaşımı, ilişkisel tablolar (AppTask, Category, AppUser) ve Migration yönetimi
+• JWT Authentication & SHA256: Çok kullanıcılı kayıt/giriş sistemi ve kullanıcı bazlı veri izolasyonu
+• Rate Limiting: FixedWindowLimiter ile istek hız sınırlama koruması
+• Dependency Injection & Service Layer: ITaskService & TaskManager ile iş mantığı soyutlaması
+• Global Exception Handling: ExceptionMiddleware ile merkezi hata yakalama ve standart JSON hata yanıtları
+• Data Annotations & Swagger: Girdi doğrulama kuralları ve JWT Bearer destekli interaktif API dokümantasyonu
+
+Frontend (tasktracker-ui — React + Vite)
+
+• React & Vite: Hızlı bileşen mimarisi ve localStorage üzerinden JWT oturum yönetimi
+• 2 Sütunlu Modern Workspace: İlerleme çubuğu (Progress Bar), kategori ekleme ve görev oluşturma paneli ile geniş görev akışı
+• Dinamik Arama & Filtreleme: Başlık/açıklama araması, kategori filtresi ve tamamlanma durumuna göre anlık listeleme
+• Görev Düzenleme Modalı & Gecikme Uyarısı: Görevleri modal pencereden güncelleme, tek tıkla tamamlama ve son teslim tarihi geçmiş görevler için üst uyarı şeridi
 
 📂 Proje Klasör Yapısı
 
@@ -70,19 +79,29 @@ Kategoriler (/api/Categories)E-Tablolar'a aktar
 
 ⚙️ Kurulum ve Çalıştırma
 
-1. Projeyi klonlayın:bash
-   git clone https://github.com/beysatavli/TaskTrackerApi.git
-   cd TaskTrackerApi
-   Kodu dikkatli kullanın.
 
-2. Veritabanı ve JWT ayarlarını yapılandırın:
-   appsettings.json dosyasındaki DefaultConnection ve JwtSettings alanlarını kendi ortamınıza göre güncelleyin.
+1. Projeyi Klonlayın
 
-3. Veritabanı tablolarını oluşturun:bash
+bash
+git clone https://github.com/beysatavli/TaskTrackerApi.git
+cd TaskTrackerApi
+Kodu dikkatli kullanın.
+
+2. Backend'i (ASP.NET Core API) Başlatın
+
+1. appsettings.json dosyasındaki DefaultConnection ve JwtSettings alanlarını kendi ortamınıza göre yapılandırın.
+2. Veritabanı tablolarını oluşturun ve API sunucusunu ayağa kaldırın:bash
    dotnet ef database update
-   Kodu dikkatli kullanın.
-
-4. Uygulamayı başlatın:bash
    dotnet run
    Kodu dikkatli kullanın.
-   Tarayıcınızda http://localhost:5013/swagger adresine giderek önce /api/Auth/login üzerinden aldığınız Token ile sağ üstteki Authorize kilidini açıp tüm uç noktaları test edebilirsiniz.
+   API sunucusu http://localhost:5013 adresinde, Swagger arayüzü ise http://localhost:5013/swagger adresinde çalışacaktır.
+
+3. Frontend'i (tasktracker-ui) Başlatın
+
+Yeni bir terminal sekmesi açarak React arayüzünü kurun ve çalıştırın:
+bash
+cd tasktracker-ui
+npm install
+npm run dev
+Kodu dikkatli kullanın.
+Uygulama arayüzüne tarayıcınızdan http://localhost:5173 adresinden erişebilirsiniz.
