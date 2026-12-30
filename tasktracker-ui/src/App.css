@@ -1,0 +1,241 @@
+:root {
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f1f5f9;
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* GİRİŞ EKRANI */
+.auth-wrapper {
+  max-width: 420px;
+  margin: 90px auto;
+  background: var(--card);
+  padding: 36px;
+  border-radius: 20px;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.08);
+  border: 1px solid var(--border);
+}
+
+.auth-wrapper h2 { font-size: 26px; margin-bottom: 8px; color: var(--primary); }
+.auth-wrapper p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+/* ANA LAYOUT */
+.app-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card);
+  padding: 16px 24px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.03);
+  margin-bottom: 24px;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: var(--primary); }
+.user-pill { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #e0e7ff; color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; text-transform: uppercase;
+}
+
+/* GECİKME UYARISI */
+.overdue-banner {
+  background: linear-gradient(90deg, #fef2f2 0%, #fff1f2 100%);
+  border: 1px solid #fecaca;
+  border-left: 5px solid #ef4444;
+  color: #991b1b;
+  padding: 14px 20px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+.overdue-list { margin-top: 6px; font-size: 13px; color: #b91c1c; }
+
+/* 2 SÜTUNLU ÇALIŞMA ALANI */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .workspace-grid { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--card);
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.04);
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* İSTATİSTİK & PROGRESS BAR */
+.stats-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stat-pill {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.stat-pill .num { font-size: 22px; font-weight: 800; color: var(--text); }
+.stat-pill .num.accent { color: var(--primary); }
+.stat-pill .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+
+.progress-wrap { background: #e2e8f0; height: 8px; border-radius: 999px; overflow: hidden; }
+.progress-fill { background: linear-gradient(90deg, #4f46e5, #818cf8); height: 100%; transition: width 0.4s ease; }
+
+/* FORMLAR */
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+
+input, select {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  background: #f8fafc;
+  color: var(--text);
+  transition: all 0.2s;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cat-inline { display: flex; gap: 8px; }
+
+/* BUTONLAR */
+.btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { background: #f8fafc; }
+.btn-check { background: #dcfce7; color: #15803d; padding: 6px 11px; }
+.btn-check:hover { background: #bbf7d0; }
+.btn-edit { background: #e0e7ff; color: #4338ca; padding: 6px 11px; }
+.btn-edit:hover { background: #c7d2fe; }
+.btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 11px; }
+.btn-danger:hover { background: #fecaca; }
+
+/* FİLTRE ÇUBUĞU & GÖREV KARTLARI */
+.filter-bar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-left-width: 5px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  background: #fff;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.task-item.prio-High { border-left-color: #ef4444; }
+.task-item.prio-Medium { border-left-color: #f59e0b; }
+.task-item.prio-Low { border-left-color: #10b981; }
+.task-item.is-done { opacity: 0.72; background: #fafafa; }
+
+.task-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.06);
+}
+
+.task-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.task-title.done { text-decoration: line-through; color: var(--muted); }
+.task-desc { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+.badges { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+.badge-cat { background: #e0e7ff; color: #4338ca; }
+.badge-High { background: #fee2e2; color: #dc2626; }
+.badge-Medium { background: #fef3c7; color: #d97706; }
+.badge-Low { background: #dcfce7; color: #16a34a; }
+.badge-date { background: #f1f5f9; color: #475569; }
+
+.actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+/* MODAL */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-card {
+  background: #fff;
+  width: 100%;
+  max-width: 460px;
+  padding: 26px;
+  border-radius: 18px;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
