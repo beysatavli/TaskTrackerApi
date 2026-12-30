@@ -14,4 +14,8 @@ public class AppTask
 
     public int CategoryId { get; set; }
     public Category Category { get; set; }
+    
+    // YENİ: Kullanıcı İlişkisi
+    public int AppUserId { get; set; }
+    public AppUser AppUser { get; set; }
 }

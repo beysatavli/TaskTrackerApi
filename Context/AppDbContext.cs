@@ -11,4 +11,6 @@ public class AppDbContext : DbContext
 
     public DbSet<AppTask> AppTasks { get; set; }
     public DbSet<Category> Categories { get; set; }
+    
+    public DbSet<AppUser> AppUsers { get; set; }
 }

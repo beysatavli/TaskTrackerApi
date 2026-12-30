@@ -14,10 +14,11 @@ public class TaskManager : ITaskService
         _context = context;
     }
 
-    public async Task<object> GetAllAsync()
+    public async Task<object> GetAllAsync(int userId)
     {
         return await _context.AppTasks
             .Include(x => x.Category)
+            .Where(x => x.AppUserId == userId)
             .Select(x => new
             {
                 x.Id,
@@ -32,7 +33,7 @@ public class TaskManager : ITaskService
             .ToListAsync();
     }
 
-    public async Task<(bool Success, string Message)> CreateAsync(CreateTaskDto dto)
+    public async Task<(bool Success, string Message)> CreateAsync(CreateTaskDto dto, int userId)
     {
         var categoryExists = await _context.Categories.AnyAsync(x => x.Id == dto.CategoryId);
         if (!categoryExists) return (false, "Belirtilen CategoryId bulunamadı.");
@@ -44,7 +45,8 @@ public class TaskManager : ITaskService
             IsCompleted = false,
             CategoryId = dto.CategoryId,
             Priority = dto.Priority,
-            DueDate = dto.DueDate?.ToUniversalTime()
+            DueDate = dto.DueDate?.ToUniversalTime(),
+            AppUserId = userId
         };
 
         await _context.AppTasks.AddAsync(task);
@@ -52,10 +54,10 @@ public class TaskManager : ITaskService
         return (true, "Görev başarıyla eklendi!");
     }
 
-    public async Task<(bool Success, string Message)> UpdateAsync(UpdateTaskDto dto)
+    public async Task<(bool Success, string Message)> UpdateAsync(UpdateTaskDto dto, int userId)
     {
-        var task = await _context.AppTasks.FindAsync(dto.Id);
-        if (task == null) return (false, "Görev bulunamadı.");
+        var task = await _context.AppTasks.FirstOrDefaultAsync(x => x.Id == dto.Id && x.AppUserId == userId);
+        if (task == null) return (false, "Görev bulunamadı veya bu işlem için yetkiniz yok.");
 
         task.Title = dto.Title;
         task.Description = dto.Description;
@@ -68,21 +70,20 @@ public class TaskManager : ITaskService
         return (true, "Görev başarıyla güncellendi!");
     }
 
-    public async Task<(bool Success, string Message)> DeleteAsync(int id)
+    public async Task<(bool Success, string Message)> DeleteAsync(int id, int userId)
     {
-        var task = await _context.AppTasks.FindAsync(id);
-        if (task == null) return (false, "Görev bulunamadı.");
+        var task = await _context.AppTasks.FirstOrDefaultAsync(x => x.Id == id && x.AppUserId == userId);
+        if (task == null) return (false, "Görev bulunamadı veya bu işlem için yetkiniz yok.");
 
         _context.AppTasks.Remove(task);
         await _context.SaveChangesAsync();
         return (true, "Görev başarıyla silindi!");
     }
 
-    // YENİ: Tek Tıkla Tamamlandı / Tamamlanmadı Geçişi
-    public async Task<(bool Success, string Message, bool? IsCompleted)> ToggleCompleteAsync(int id)
+    public async Task<(bool Success, string Message, bool? IsCompleted)> ToggleCompleteAsync(int id, int userId)
     {
-        var task = await _context.AppTasks.FindAsync(id);
-        if (task == null) return (false, "Görev bulunamadı.", null);
+        var task = await _context.AppTasks.FirstOrDefaultAsync(x => x.Id == id && x.AppUserId == userId);
+        if (task == null) return (false, "Görev bulunamadı veya yetkiniz yok.", null);
 
         task.IsCompleted = !task.IsCompleted;
         await _context.SaveChangesAsync();
@@ -91,9 +92,9 @@ public class TaskManager : ITaskService
         return (true, $"Görev {statusText}.", task.IsCompleted);
     }
 
-    public async Task<object> FilterAsync(int? categoryId, bool? isCompleted, TaskPriority? priority, string? search)
+    public async Task<object> FilterAsync(int userId, int? categoryId, bool? isCompleted, TaskPriority? priority, string? search)
     {
-        var query = _context.AppTasks.Include(x => x.Category).AsQueryable();
+        var query = _context.AppTasks.Include(x => x.Category).Where(x => x.AppUserId == userId).AsQueryable();
 
         if (categoryId.HasValue) query = query.Where(x => x.CategoryId == categoryId.Value);
         if (isCompleted.HasValue) query = query.Where(x => x.IsCompleted == isCompleted.Value);
@@ -114,11 +115,12 @@ public class TaskManager : ITaskService
         }).ToListAsync();
     }
 
-    public async Task<object> GetStatsAsync()
+    public async Task<object> GetStatsAsync(int userId)
     {
-        var totalTasks = await _context.AppTasks.CountAsync();
-        var completedTasks = await _context.AppTasks.CountAsync(x => x.IsCompleted);
-        var highPriorityCount = await _context.AppTasks.CountAsync(x => x.Priority == TaskPriority.High && !x.IsCompleted);
+        var userTasks = _context.AppTasks.Where(x => x.AppUserId == userId);
+        var totalTasks = await userTasks.CountAsync();
+        var completedTasks = await userTasks.CountAsync(x => x.IsCompleted);
+        var highPriorityCount = await userTasks.CountAsync(x => x.Priority == TaskPriority.High && !x.IsCompleted);
 
         return new
         {
@@ -130,12 +132,12 @@ public class TaskManager : ITaskService
         };
     }
 
-    public async Task<object> GetPagedAsync(int page, int pageSize, string sortBy)
+    public async Task<object> GetPagedAsync(int userId, int page, int pageSize, string sortBy)
     {
         if (page < 1) page = 1;
         if (pageSize < 1 || pageSize > 50) pageSize = 5;
 
-        var query = _context.AppTasks.Include(x => x.Category).AsQueryable();
+        var query = _context.AppTasks.Include(x => x.Category).Where(x => x.AppUserId == userId).AsQueryable();
 
         query = sortBy.ToLower() switch
         {
@@ -172,12 +174,12 @@ public class TaskManager : ITaskService
         };
     }
 
-    public async Task<object> GetOverdueTasksAsync()
+    public async Task<object> GetOverdueTasksAsync(int userId)
     {
         var now = DateTime.UtcNow;
         return await _context.AppTasks
             .Include(x => x.Category)
-            .Where(x => !x.IsCompleted && x.DueDate.HasValue && x.DueDate < now)
+            .Where(x => x.AppUserId == userId && !x.IsCompleted && x.DueDate.HasValue && x.DueDate < now)
             .OrderBy(x => x.DueDate)
             .Select(x => new
             {

@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229140650_AddPriorityAndDueDate";
+    public override string LastMigrationId => "20261230064540_AddUserAuthentication";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -34,6 +34,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("AppUserId")
+                    .HasColumnType("integer");
 
                 b.Property<int>("CategoryId")
                     .HasColumnType("integer");
@@ -60,9 +63,32 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("AppUserId");
+
                 b.HasIndex("CategoryId");
 
                 b.ToTable("AppTasks");
+            });
+
+        modelBuilder.Entity("TaskTracker.Api.Entities.AppUser", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("PasswordHash")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Username")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.ToTable("AppUsers");
             });
 
         modelBuilder.Entity("TaskTracker.Api.Entities.Category", b =>
@@ -84,13 +110,26 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("TaskTracker.Api.Entities.AppTask", b =>
             {
+                b.HasOne("TaskTracker.Api.Entities.AppUser", "AppUser")
+                    .WithMany("AppTasks")
+                    .HasForeignKey("AppUserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("TaskTracker.Api.Entities.Category", "Category")
                     .WithMany("AppTasks")
                     .HasForeignKey("CategoryId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
+                b.Navigation("AppUser");
+
                 b.Navigation("Category");
+            });
+
+        modelBuilder.Entity("TaskTracker.Api.Entities.AppUser", b =>
+            {
+                b.Navigation("AppTasks");
             });
 
         modelBuilder.Entity("TaskTracker.Api.Entities.Category", b =>
