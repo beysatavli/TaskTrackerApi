@@ -1,3 +1,5 @@
+using System.Threading.RateLimiting;
+using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +43,22 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles);
 
+// Rate Limiting (10 saniyede en fazla 5 istek sınırı)
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("SabitPencerePolitikasi", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5, // 10 saniyede izin verilen maksimum istek sayısı
+                Window = TimeSpan.FromSeconds(10), // Süre penceresi
+                QueueLimit = 0 // Sıraya alma, sınırı aşanı anında reddet
+            }));
+});
+
+
 builder.Services.AddEndpointsApiExplorer();
 
 // Swagger Üzerinde "Authorize" (Kilit) Butonu Tanımlama
@@ -76,6 +94,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 // Sıra Önemli: Önce Kimlik Doğrulama (Authentication), Sonra Yetkilendirme (Authorization)
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

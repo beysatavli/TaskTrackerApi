@@ -9,6 +9,7 @@ namespace TaskTracker.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("SabitPencerePolitikasi")]
 [Authorize]
 public class TasksController : ControllerBase
 {
