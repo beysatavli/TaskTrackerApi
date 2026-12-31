@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tasktracker_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Password123!
+      POSTGRES_DB: TaskTrackerDb
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tasktracker_api
+    depends_on:
+      - postgres
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=TaskTrackerDb;Username=postgres;Password=Password123!;"
+      JwtSettings__SecretKey: "TaskTrackerSuperGizliGuvenlikAnahtari2026!"
+      JwtSettings__Issuer: "TaskTrackerApi"
+      JwtSettings__Audience: "TaskTrackerUsers"
+      JwtSettings__ExpirationMinutes: "60"
+    ports:
+      - "5013:8080"
+
+  frontend:
+    build:
+      context: ./tasktracker-ui
+      dockerfile: Dockerfile
+    container_name: tasktracker_ui
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
+volumes:
+  postgres_data:
